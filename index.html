@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Feedback</title>
+    <style>
+        /* --- 1. 配色方案 --- */
+        :root {
+            --c-orange: #D46423;
+            --c-cream: #F6F1E5;
+            --c-beige: #E8DFC4;
+            --c-brown: #A76134;
+            --c-yellow: #FBC320;
+            --safe-top: env(safe-area-inset-top, 20px);
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--c-cream);
+            color: var(--c-brown);
+            margin: 0;
+            padding: 0;
+            /* 确保页面至少有屏幕那么高 */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- 2. 容器适配 iPhone 屏幕 --- */
+        .page-wrapper {
+            /* 利用 padding 避开灵动岛和底部横条 */
+            padding-top: calc(var(--safe-top) + 20px); 
+            padding-bottom: calc(var(--safe-bottom) + 20px);
+            padding-left: 20px;
+            padding-right: 20px;
+            flex: 1;
+            box-sizing: border-box;
+            max-width: 600px; /* 平板/桌面限制宽度 */
+            margin: 0 auto;   /* 居中 */
+            width: 100%;
+        }
+
+        /* 头部设计 */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--c-orange);
+            font-size: 32px;
+            margin: 0;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle {
+            margin: 5px 0 0 0;
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* --- 3. 卡片式布局 --- */
+        .card {
+            background-color: #fff;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(167, 97, 52, 0.08);
+            border: 2px solid var(--c-beige);
+        }
+
+        /* 标签栏（图标+文字） */
+        .label-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .icon { font-size: 32px; margin-right: 12px; }
+        .label-text { font-size: 20px; font-weight: 700; color: var(--c-brown); }
+
+        /* --- 4. 评分大按钮 (Emoji) --- */
+        .rating-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .rating-option { flex: 1; position: relative; }
+        .rating-option input { opacity: 0; position: absolute; width: 0; height: 0; }
+
+        .rating-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--c-cream);
+            border: 3px solid var(--c-beige);
+            border-radius: 16px;
+            padding: 15px 5px;
+            height: 100px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .emoji { font-size: 42px; margin-bottom: 8px; filter: grayscale(100%); opacity: 0.6; transition: 0.2s; }
+        .rating-text { font-size: 14px; font-weight: bold; color: #888; }
+
+        /* 选中状态 - 视觉反馈极强 */
+        .rating-option input:checked + .rating-box {
+            background-color: var(--c-yellow);
+            border-color: var(--c-orange);
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(212, 100, 35, 0.25);
+        }
+        .rating-option input:checked + .rating-box .emoji { filter: grayscale(0%); opacity: 1; transform: scale(1.1); }
+        .rating-option input:checked + .rating-box .rating-text { color: #000; }
+
+        /* --- 5. 输入框优化 --- */
+        textarea, input[type="text"] {
+            width: 100%;
+            background-color: var(--c-cream);
+            border: 2px solid var(--c-beige); /* 边框改细一点，更精致 */
+            border-radius: 16px;
+            padding: 16px;
+            font-size: 18px;
+            font-family: inherit;
+            box-sizing: border-box;
+            appearance: none; /* 移除iOS默认阴影 */
+            -webkit-appearance: none;
+        }
+        
+        textarea:focus, input:focus {
+            outline: none;
+            border-color: var(--c-orange);
+            background-color: #fff;
+        }
+
+        /* --- 6. 底部悬浮提交按钮 --- */
+        /* 为了方便单手操作，按钮要够大 */
+        .submit-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            background-color: var(--c-orange);
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            padding: 18px;
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 10px 20px rgba(212, 100, 35, 0.3);
+            margin-top: 10px;
+            /* 适配点击态 */
+            transition: transform 0.1s;
+        }
+        
+        .submit-btn:active {
+            transform: scale(0.96);
+        }
+
+        .submit-icon {
+            margin-right: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="page-wrapper">
+        
+        <header>
+            <h1>Feedback</h1>
+            <p class="subtitle">We value your opinion.</p>
+        </header>
+
+        <form action="#">
+            
+            <div class="card">
+                <div class="label-row">
+                    <span class="icon">🤔</span>
+                    <span class="label-text">How was it?</span>
+                </div>
+                <div class="rating-group">
+                    <div class="rating-option">
+                        <input type="radio" name="mood" id="bad" value="bad">
+                        <label class="rating-box" for="bad">
+                            <span class="emoji">😟</span>
+                            <span class="rating-text">Bad</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="mood" id="ok" value="ok">
+                        <label class="rating-box" for="ok">
+                            <span class="emoji">😐</span>
+                            <span class="rating-text">Okay</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="mood" id="good" value="good" checked>
+                        <label class="rating-box" for="good">
+                            <span class="emoji">😄</span>
+                            <span class="rating-text">Great</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="label-row">
+                    <span class="icon">💬</span>
+                    <span class="label-text">Comments</span>
+                </div>
+                <textarea rows="3" placeholder="Type here..."></textarea>
+            </div>
+
+            <div class="card">
+                <div class="label-row">
+                    <span class="icon">👤</span>
+                    <span class="label-text">Name (Optional)</span>
+                </div>
+                <input type="text" placeholder="Your Name">
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <svg class="submit-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                Send Feedback
+            </button>
+            
+            <div style="height: 10px;"></div>
+
+        </form>
+    </div>
+
+</body>
+</html>
